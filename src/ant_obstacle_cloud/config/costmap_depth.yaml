@@ -1,0 +1,21 @@
+# nav2.yaml 의 local_costmap > voxel_layer 에 넣을 부분 (robot4 예시, robot5 는 /robot5 로 바꾼다)
+# scan 블록은 원래 것을 둔다. 주행 중 라이다를 장애물에 쓰지 않으면 observation_sources 에서 scan 을 뺀다.
+observation_sources: scan depth_mark depth_clear
+depth_mark:                       # 장애물 표시
+  topic: /robot4/obstacle_cloud
+  data_type: "PointCloud2"
+  marking: true
+  clearing: false
+  min_obstacle_height: 0.05       # 바닥 제외
+  max_obstacle_height: 0.60
+  obstacle_min_range: 0.4
+  obstacle_max_range: 1.5         # 2.0 이상으로 올리지 않는다 (2 m 자리 점은 '비었음' 표시)
+depth_clear:                      # 치운 물체 삭제
+  topic: /robot4/obstacle_cloud
+  data_type: "PointCloud2"
+  marking: false
+  clearing: true
+  min_obstacle_height: -0.10      # 바닥 점도 삭제 계산에 쓴다
+  max_obstacle_height: 2.0
+  raytrace_min_range: 0.0
+  raytrace_max_range: 2.0

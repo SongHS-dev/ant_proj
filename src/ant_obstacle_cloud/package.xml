@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>ant_obstacle_cloud</name>
+  <version>0.1.0</version>
+  <description>뎁스 영상을 장애물 점(obstacle_cloud)으로 바꿔 보내는 노드</description>
+  <maintainer email="todo@example.com">SongHS-dev</maintainer>
+  <license>Apache-2.0</license>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>
