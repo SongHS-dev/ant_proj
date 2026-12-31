@@ -18,9 +18,12 @@ setup(
     zip_safe=True,
     maintainer='SongHS-dev',
     maintainer_email='todo@example.com',
-    description='뎁스 영상을 장애물 점(obstacle_cloud)으로 바꿔 보내는 노드',
+    description='뎁스 영상을 점으로 바꾸는 노드(로봇)와 장애물 점으로 나누는 노드(PC)',
     license='Apache-2.0',
     entry_points={
-        'console_scripts': ['depth_to_cloud = ant_obstacle_cloud.depth_to_cloud:main'],
+        'console_scripts': [
+            'depth_to_cloud = ant_obstacle_cloud.depth_to_cloud:main',
+            'cloud_split = ant_obstacle_cloud.cloud_split:main',
+        ],
     },
 )

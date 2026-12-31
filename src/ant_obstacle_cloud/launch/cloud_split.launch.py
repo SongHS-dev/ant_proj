@@ -1,6 +1,6 @@
-"""뎁스 -> 장애물 점 노드를 로봇 이름을 붙여 켠다.
+"""PC 에서 나눔 노드를 로봇 이름을 붙여 켠다. 로봇에서는 depth_to_cloud 를 먼저 켜 둔다.
 
-    ros2 launch ant_obstacle_cloud depth_to_cloud.launch.py namespace:=robot4
+    ros2 launch ant_obstacle_cloud cloud_split.launch.py namespace:=robot4
 """
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
@@ -13,9 +13,10 @@ def generate_launch_description():
         DeclareLaunchArgument('namespace', default_value='robot4', description='robot4 또는 robot5'),
         Node(
             package='ant_obstacle_cloud',
-            executable='depth_to_cloud',
-            name='depth_to_cloud',
+            executable='cloud_split',
+            name='cloud_split',
             namespace=LaunchConfiguration('namespace'),
+            remappings=[('/tf', 'tf'), ('/tf_static', 'tf_static')],     # TF 도 로봇 이름 아래 것을 쓴다
             output='screen',
         ),
     ])

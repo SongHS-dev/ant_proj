@@ -6,16 +6,16 @@ depth_mark:                       # 장애물 표시
   data_type: "PointCloud2"
   marking: true
   clearing: false
-  min_obstacle_height: 0.05       # 바닥 제외
+  min_obstacle_height: 0.05       # 노드의 cloud_height_min, cloud_height_max 와 같게
   max_obstacle_height: 0.60
-  obstacle_min_range: 0.4
-  obstacle_max_range: 1.5         # 2.0 이상으로 올리지 않는다 (2 m 자리 점은 '비었음' 표시)
-depth_clear:                      # 치운 물체 삭제
-  topic: /robot4/obstacle_cloud
+  obstacle_min_range: 0.0         # 거리는 노드가 이미 0.8~2.5 m 로 걸렀다
+  obstacle_max_range: 2.5
+depth_clear:                      # 치운 물체 삭제. marking 을 켜면 바닥이 장애물이 된다
+  topic: /robot4/obstacle_clear_cloud
   data_type: "PointCloud2"
   marking: false
   clearing: true
-  min_obstacle_height: -0.10      # 바닥 점도 삭제 계산에 쓴다
-  max_obstacle_height: 2.0
+  min_obstacle_height: -0.30      # 바닥 점과 먼 점도 모두 쓴다
+  max_obstacle_height: 3.0
   raytrace_min_range: 0.0
-  raytrace_max_range: 2.0
+  raytrace_max_range: 3.0         # 2.5 m 끝자리의 물체까지 지우려고 조금 길게
