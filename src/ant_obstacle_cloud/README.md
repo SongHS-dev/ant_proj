@@ -12,7 +12,7 @@ PC:   depth_cloud → cloud_split → obstacle_cloud, obstacle_clear_cloud, oakd
 | `ant_obstacle_cloud/depth_to_cloud.py` | 로봇(라즈베리 파이). 이 파일 하나만 복사해도 됨 |
 | `ant_obstacle_cloud/cloud_split.py` | PC (robot4는 PC1, robot5는 PC2) |
 | `launch/cloud_split.launch.py` | PC에서 켤 때 |
-| `config/costmap_depth.yaml` | Nav2 설정(`nav2.yaml`)에 넣을 부분 |
+| `config/costmap_depth.yaml` | Nav2 코스트맵 설정의 `obstacle_layer`에 넣을 내용 |
 
 ## 1. 실행
 
@@ -75,10 +75,21 @@ PC에서 원본 뎁스(`oakd/stereo/image_raw`)는 열지 마세요. 약 10 MB/s
 
 ## 4. Nav2에 붙이기
 
-1. MPPI는 점을 직접 받지 않고 `local_costmap`을 봅니다. `nav2.yaml`의 `local_costmap` > `voxel_layer`에 `config/costmap_depth.yaml` 내용을 넣습니다.
-2. robot5는 `topic`의 `/robot4`를 `/robot5`로 바꿉니다.
-3. 주행 중 라이다를 장애물에 쓰지 않으면 `observation_sources`에서 `scan`을 뺍니다.
-4. `global_costmap`에 장애물을 넣는다면 `obstacle_clear_cloud`도 함께 넣습니다. `obstacle_cloud`만 넣으면 치운 물체가 잘 안 지워집니다.
+단독주행 v3(MPPI) 설정을 기준으로 적었습니다. MPPI는 점을 직접 받지 않고 코스트맵을 봅니다.
+
+1. `global_costmap`과 `local_costmap`의 `obstacle_layer`를 **둘 다** `config/costmap_depth.yaml` 내용으로 바꿉니다. v3의 `nav2_mppi.yaml`은 `make_profiles.py`가 만드는 파일이라, `make_profiles.py`의 `base_file()`에서 바꿔야 다시 만들어도 남습니다. 이때 두 코스트맵에 `copy.deepcopy`로 따로 복사해 넣습니다. 같은 것을 그대로 넣으면 저장할 때 YAML 별칭(`&id001`)이 생겨 Nav2가 켜지지 않습니다.
+2. `mppi.launch.py`의 `remap`에서 `scan` 두 줄을 아래로 바꿉니다. 빠지면 코스트맵이 점을 받지 못합니다.
+
+```python
+*[(f'/{namespace}/{g}_costmap/{c}', f'/{namespace}/{c}')
+  for g in ('global', 'local') for c in ('obstacle_cloud', 'obstacle_clear_cloud')],
+```
+
+두 로봇이 같은 설정을 씁니다. 로봇 이름은 `namespace`로 정해집니다.
+
+**`raytrace_min_range: 0.9`는 꼭 넣습니다.** 0이면 로봇이 0.8 m 안으로 다가갈 때, 물체가 있는데도 코스트맵에서 지워집니다. 대신 0.9 m 안에서 치운 물체는 바로 지워지지 않습니다. 로봇이 0.9 m 밖에서 다시 보거나 코스트맵을 비워야 지워집니다.
+
+충돌 감시(`collision_monitor`)는 이 설정에 들어 있지 않습니다. 점은 0.8 m부터 나오므로 `obstacle_cloud`만으로는 바로 앞에서 멈추지 못합니다.
 
 ## 5. 바꿀 수 있는 값
 
@@ -118,12 +129,14 @@ PC에서 원본 뎁스(`oakd/stereo/image_raw`)는 열지 마세요. 약 10 MB/s
 ### 가짜 뎁스 영상 + 실제 `nav2_costmap_2d`
 
 - 1.0, 1.8, 2.4 m의 상자가 코스트맵에 표시되고, 치우면 지워졌습니다(거리마다 1번).
+- `config/costmap_depth.yaml`을 v3 `nav2_mppi.yaml`에 넣고, 0.2 m/s로 1.3 m에서 0.4 m까지 다가갔습니다. 높이 34, 15, 10 cm 상자와 두께 2, 3 cm 기둥이 로컬 코스트맵에 끝까지 남았습니다. 전역 코스트맵에서는 아직 해 보지 않았습니다.
 - 약 5 Hz로 나왔고, 점 변환은 영상 1장에 평균 4~5 ms 걸렸습니다(PC 기준, 라즈베리 파이는 더 느림).
 - 뎁스가 끊기면 약 1초 뒤 `depth_ok`가 false가 됩니다.
 
 ### 아직 안 한 것
 
-로봇에서 실행(CPU, 실제 주기, 와이파이 사용량), 주행 중 시험, MPPI와 함께 시험, 로봇 2대 동시, 판자처럼 낮은 물체, 2 m보다 먼 실물 상자, robot4의 `focal_scale`.
+로봇에서 실행(CPU, 실제 주기, 와이파이 사용량), 주행 중 시험, MPPI로 실제 주행, 로봇 2대 동시, 판자처럼 낮은 물체, 2 m보다 먼 실물 상자, robot4의 `focal_scale`.
+
 ## 7. 쓸 때 주의할 점
 
 - **0.8 m보다 가까운 물체는 점에 나오지 않습니다.** 충돌 감시가 이 점만 보면 가까운 물체에 멈추지 못합니다. 0.7 m보다 가까우면 카메라가 재는 위치도 틀립니다.
